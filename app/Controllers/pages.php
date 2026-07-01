@@ -33,6 +33,6 @@ class Pages extends BaseController
         if (! session()->get('user_id')) {
             return redirect()->to('/login');
         }
-        return view('dashboard', ['userName' => session()->get('user_name')]);
+        return view('auth/dashboard', ['userName' => session()->get('user_name')]);
     }
 }
