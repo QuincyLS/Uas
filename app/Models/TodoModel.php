@@ -27,6 +27,23 @@ class TodoModel extends Model
             ->findAll();
     }
 
+    public function searchForUser(int $userId, ?string $keyword = null, ?string $status = null): array
+    {
+        $query = $this->where('user_id', $userId);
+
+        if (! empty($keyword)) {
+            $query->like('title', $keyword);
+        }
+
+        if ($status === 'done') {
+            $query->where('is_done', 1);
+        } elseif ($status === 'pending') {
+            $query->where('is_done', 0);
+        }
+
+        return $query->orderBy('created_at', 'DESC')->findAll();
+    }
+    
     public function findForUser(int $id, int $userId)
     {
         return $this->where('id', $id)
