@@ -19,10 +19,13 @@ class Todo extends BaseController
 
     public function index()
     {
-        $userId = session()->get('user_id');
+        $userId  = session()->get('user_id');
+        $keyword = $this->request->getGet('q');
+        $status  = $this->request->getGet('status');
+
         return $this->respond([
             'status' => 'success',
-            'data'   => $this->todoModel->getForUser($userId),
+            'data'   => $this->todoModel->searchForUser($userId, $keyword, $status),
         ]);
     }
 
