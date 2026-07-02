@@ -24,7 +24,20 @@
             <button type="button" id="cancelEditBtn" class="btn btn-ghost" style="display:none">Batal</button>
         </form>
     </div>
-
+    <div class="card" style="display:flex; gap:12px; align-items:end;">
+        <div style="flex:1; margin-bottom:0">
+            <label>Cari tugas</label>
+            <input type="text" id="searchInput" placeholder="Ketik judul tugas..." style="margin-bottom:0">
+        </div>
+        <div>
+            <label>Status</label>
+            <select id="statusFilter" style="padding:10px; border:1px solid #e4dcc6; border-radius:6px;">
+                <option value="">Semua</option>
+                <option value="pending">Belum selesai</option>
+                <option value="done">Selesai</option>
+            </select>
+        </div>
+    </div>
     <ul id="todoList" class="list"></ul>
     <p id="emptyState" class="empty" style="display:none">Belum ada tugas.</p>
 </div>
@@ -48,7 +61,14 @@ function showMsg(text, type) {
 }
 
 async function loadTodos() {
-    const res = await fetch(`${API_BASE}/todos`, { credentials: 'include' });
+    const keyword = document.getElementById('searchInput').value;
+    const status  = document.getElementById('statusFilter').value;
+
+    const params = new URLSearchParams();
+    if (keyword) params.set('q', keyword);
+    if (status) params.set('status', status);
+
+    const res = await fetch(`${API_BASE}/todos?${params.toString()}`, { credentials: 'include' });
     if (res.status === 401) { window.location.href = '<?= base_url('login') ?>'; return; }
     const data = await res.json();
     renderTodos(data.data || []);
@@ -132,6 +152,9 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     await fetch(`${API_BASE}/logout`, { method: 'POST', credentials: 'include' });
     window.location.href = '<?= base_url('login') ?>';
 });
+
+document.getElementById('searchInput').addEventListener('input', loadTodos);
+document.getElementById('statusFilter').addEventListener('change', loadTodos);
 
 loadTodos();
 </script>
